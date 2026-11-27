@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Letter For You</title>
+    <!-- Tailwind CSS for layout and responsive UI utilities -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cormorant Garamond for classic serif typography, Great Vibes for signature, Inter for UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Tone.js for gentle procedural sound effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <link rel="stylesheet" href="style.css">
+    
+
+</head>
+<body class="flex flex-col min-h-screen justify-between selection:bg-rose-200 selection:text-rose-900">
+
+    <!-- Ambient Floating Hearts Background Canvas -->
+    <canvas id="hearts-canvas"></canvas>
+
+    <!-- Top Floating Action Bar -->
+    <header class="no-print relative z-20 w-full max-w-4xl mx-auto px-4 pt-5 pb-2 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/80 backdrop-blur-sm shadow-sm border border-rose-200/70 text-rose-700">
+                <!-- Small Heart Icon -->
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+            </span>
+            <div>
+                <h1 class="font-serif-letter text-xl sm:text-2xl font-semibold tracking-wide text-rose-950 leading-none">Keepsake Letter</h1>
+                <p class="text-xs text-rose-800/70 tracking-wider uppercase mt-0.5">Sealed with Affection</p>
+            </div>
+        </div>
+
+        <!-- Toolbar Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+            <!-- Sound Toggle Button -->
+            <button id="sound-toggle-btn" type="button" title="Toggle gentle chime sounds"
+                class="p-2.5 rounded-full bg-white/80 hover:bg-white text-rose-900 shadow-sm border border-rose-200/80 transition active:scale-95 flex items-center gap-1.5 text-xs font-medium">
+                <svg id="sound-on-icon" class="w-4 h-4 text-rose-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                </svg>
+                <svg id="sound-off-icon" class="w-4 h-4 text-rose-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+                </svg>
+                <span class="hidden sm:inline" id="sound-label">Sound On</span>
+            </button>
+
+            <!-- Personalize / Edit Button -->
+            <button id="open-edit-btn" type="button"
+                class="px-3.5 py-2 rounded-full bg-white/85 hover:bg-white text-rose-900 shadow-sm border border-rose-200/80 transition active:scale-95 flex items-center gap-1.5 text-xs sm:text-sm font-medium">
+                <svg class="w-4 h-4 text-rose-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                </svg>
+                <span>Personalize</span>
+            </button>
+
+            <!-- Share / Copy Link Button -->
+            <button id="share-btn" type="button"
+                class="px-3.5 py-2 rounded-full bg-rose-800 hover:bg-rose-900 text-white shadow-sm transition active:scale-95 flex items-center gap-1.5 text-xs sm:text-sm font-medium">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+                </svg>
+                <span>Copy Link</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Interactive Stage -->
+    <main class="relative z-10 flex-grow flex flex-col items-center justify-center px-4 py-6 sm:py-10 w-full max-w-4xl mx-auto">
+
+        <!-- STAGE 1: THE SEALED ENVELOPE -->
+        <section id="envelope-stage" class="stage-perspective w-full flex flex-col items-center justify-center transition-all duration-700">
+            
+            <!-- Prompt hint above envelope -->
+            <div id="envelope-prompt" class="mb-6 text-center transition-opacity duration-500">
+                <span class="inline-block px-4 py-1.5 rounded-full bg-white/70 backdrop-blur-sm border border-rose-200/70 text-rose-900 text-xs sm:text-sm font-medium shadow-sm">
+                    For <strong id="envelope-recipient-badge" class="font-semibold text-rose-800">My Dearest</strong> — Tap the wax seal to open
+                </span>
+            </div>
+
+            <!-- 3D Envelope Assembly -->
+            <div id="envelope-wrapper" class="envelope-wrapper">
+                <!-- Back of Envelope -->
+                <div class="envelope-back paper-texture"></div>
+
+                <!-- Inner Letter Card Preview (slides upward when unsealed) -->
+                <div class="letter-peek">
+                    <div class="w-10 h-0.5 bg-amber-700/30 rounded mb-2"></div>
+                    <p class="font-serif-letter italic text-rose-950/80 text-base sm:text-lg text-center">
+                        My Dearest <span id="peek-recipient">Love</span>,
+                    </p>
+                    <div class="w-3/4 h-px bg-rose-900/10 my-2"></div>
+                    <p class="font-serif-letter text-xs text-rose-900/50 text-center line-clamp-2">
+                        Words kept safe until this moment...
+                    </p>
+                </div>
+
+                <!-- Front Envelope Pocket (Bottom & Side Flaps) -->
+                <div class="envelope-pocket">
+                    <svg viewBox="0 0 440 290" preserveAspectRatio="none">
+                        <defs>
+                            <linearGradient id="leftFlapGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#ebd9c5"/>
+                                <stop offset="100%" stop-color="#dec7af"/>
+                            </linearGradient>
+                            <linearGradient id="rightFlapGrad" x1="100%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#e7d4bf"/>
+                                <stop offset="100%" stop-color="#d8c0a7"/>
+                            </linearGradient>
+                            <linearGradient id="bottomFlapGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+                                <stop offset="0%" stop-color="#f3e5d4"/>
+                                <stop offset="100%" stop-color="#e3cfb9"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Left Wing -->
+                        <polygon points="0,0 228,152 0,290" fill="url(#leftFlapGrad)"/>
+                        <!-- Right Wing -->
+                        <polygon points="440,0 212,152 440,290" fill="url(#rightFlapGrad)"/>
+                        <!-- Bottom Flap -->
+                        <polygon points="0,290 220,136 440,290" fill="url(#bottomFlapGrad)"/>
+                        <!-- Subtle fold crease lines -->
+                        <polyline points="0,290 220,136 440,290" fill="none" stroke="rgba(120,82,52,0.16)" stroke-width="1.5"/>
+                    </svg>
+                </div>
+
+                <!-- Top Triangular Flap (rotates open on X-axis) -->
+                <div class="envelope-flap">
+                    <svg viewBox="0 0 440 180" preserveAspectRatio="none" class="w-full h-full drop-shadow-md">
+                        <defs>
+                            <linearGradient id="topFlapGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+                                <stop offset="0%" stop-color="#efe0ce"/>
+                                <stop offset="100%" stop-color="#dcc5ac"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M 0,0 L 440,0 L 234,166 Q 220,177 206,166 Z" fill="url(#topFlapGrad)"/>
+                        <path d="M 0,0 L 206,166 Q 220,177 234,166 L 440,0" fill="none" stroke="rgba(120,82,52,0.2)" stroke-width="1.5"/>
+                    </svg>
+                </div>
+
+                <!-- Pulse Effect Behind Wax Seal -->
+                <div class="seal-pulse-ring"></div>
+
+                <!-- Interactive Crimson Wax Seal -->
+                <button id="wax-seal-btn" type="button" class="wax-seal-btn" aria-label="Break wax seal and open love letter">
+                    <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-lg">
+                        <defs>
+                            <radialGradient id="waxGrad" cx="35%" cy="30%" r="65%">
+                                <stop offset="0%" stop-color="#dc2626"/>
+                                <stop offset="45%" stop-color="#991b1b"/>
+                                <stop offset="85%" stop-color="#7f1d1d"/>
+                                <stop offset="100%" stop-color="#5c1010"/>
+                            </radialGradient>
+                            <radialGradient id="waxInner" cx="50%" cy="50%" r="50%">
+                                <stop offset="70%" stop-color="#881313"/>
+                                <stop offset="100%" stop-color="#b91c1c"/>
+                            </radialGradient>
+                        </defs>
+                        <!-- Organic irregular wax rim -->
+                        <path d="M50,4 C61,3 72,8 80,15 C89,22 95,33 96,45 C97,58 92,70 84,79 C76,88 65,95 52,96 C39,97 26,92 17,83 C8,74 4,62 4,49 C4,36 10,24 19,16 C28,8 39,5 50,4 Z" fill="url(#waxGrad)"/>
+                        <!-- Pressed inner seal rim -->
+                        <circle cx="50" cy="50" r="34" fill="url(#waxInner)" stroke="#dc2626" stroke-width="1.5" stroke-opacity="0.55"/>
+                        <circle cx="50" cy="50" r="30" fill="none" stroke="#450a0a" stroke-width="1" stroke-opacity="0.4"/>
+                        <!-- Embossed Heart Emblem -->
+                        <path d="M50 67 C50 67 31 54.5 31 42.5 C31 36.5 35.8 32 41.5 32 C45.2 32 48.3 34 50 36.8 C51.7 34 54.8 32 58.5 32 C64.2 32 69 36.5 69 42.5 C69 54.5 50 67 50 67 Z" 
+                              fill="#fca5a5" fill-opacity="0.35" transform="translate(0, 1)"/>
+                        <path d="M50 66 C50 66 31 53.5 31 41.5 C31 35.5 35.8 31 41.5 31 C45.2 31 48.3 33 50 35.8 C51.7 33 54.8 31 58.5 31 C64.2 31 69 35.5 69 41.5 C69 53.5 50 66 50 66 Z" 
+                              fill="#7f1d1d" stroke="#f87171" stroke-width="0.9" stroke-opacity="0.65"/>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- STAGE 2: THE UNFOLDED VINTAGE PARCHMENT LETTER -->
+        <section id="letter-stage" class="letter-hidden w-full max-w-2xl mx-auto">
+            <article class="parchment-modal-card rounded-2xl p-4 sm:p-8 md:p-10">
+                <div class="parchment-inner-border rounded-xl p-5 sm:p-8 md:p-10">
+                    
+                    <!-- Top Ornament & Date -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 mb-6 border-b border-rose-900/15">
+                        <div class="flex items-center gap-2 text-amber-800/80">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                            </svg>
+                            <span class="font-serif-letter italic text-sm tracking-widest uppercase text-rose-900/70">Private Correspondence</span>
+                        </div>
+                        <time id="letter-date-display" class="font-serif-letter italic text-base sm:text-lg text-rose-950/75"></time>
+                    </div>
+
+                    <!-- Salutation -->
+                    <h2 class="font-serif-letter text-2xl sm:text-3xl md:text-4xl font-semibold text-rose-950 mb-6 leading-snug">
+                        My Dearest <span id="letter-recipient-display" class="italic text-rose-800"></span>,
+                    </h2>
+
+                    <!-- Letter Body Paragraphs -->
+                    <div id="letter-body-display" class="font-serif-letter text-lg sm:text-xl md:text-[22px] leading-relaxed text-rose-950/90 space-y-5 whitespace-pre-line">
+                    </div>
+
+                    <!-- Closing & Calligraphic Signature -->
+                    <div class="mt-9 pt-6 border-t border-rose-900/10 flex flex-col items-end text-right">
+                        <p id="letter-closing-display" class="font-serif-letter italic text-lg sm:text-xl text-rose-900/85 mb-1">
+                            Forever and always yours,
+                        </p>
+                        <p id="letter-signature-display" class="font-signature text-4xl sm:text-5xl text-rose-800 pr-2 py-1 select-all">
+                        </p>
+                    </div>
+
+                    <!-- Subtle Postscript if provided -->
+                    <div id="letter-ps-container" class="mt-6 pt-4 border-t border-dashed border-amber-800/20 hidden">
+                        <p class="font-serif-letter italic text-base sm:text-lg text-rose-900/80">
+                            <span class="font-semibold not-italic text-rose-900">P.S.</span> <span id="letter-ps-display"></span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Letter Bottom Controls (Re-seal, Edit, Print) -->
+                <div class="no-print mt-6 flex flex-wrap items-center justify-between gap-3 pt-2">
+                    <button id="reseal-btn" type="button"
+                        class="px-4 py-2.5 rounded-xl bg-rose-100/80 hover:bg-rose-200/80 text-rose-900 text-xs sm:text-sm font-medium transition flex items-center gap-2 active:scale-95">
+                        <svg class="w-4 h-4 text-rose-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                        </svg>
+                        <span>Fold & Re-seal Envelope</span>
+                    </button>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="letter-edit-btn" type="button"
+                            class="px-4 py-2.5 rounded-xl bg-amber-100/70 hover:bg-amber-200/70 text-amber-950 text-xs sm:text-sm font-medium transition flex items-center gap-1.5 active:scale-95">
+                            <svg class="w-4 h-4 text-amber-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                            </svg>
+                            <span>Edit Words</span>
+                        </button>
+
+                        <button id="print-btn" type="button"
+                            class="px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-900 text-stone-50 text-xs sm:text-sm font-medium transition flex items-center gap-1.5 active:scale-95 shadow-sm">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                            </svg>
+                            <span>Print</span>
+                        </button>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="no-print relative z-10 text-center py-4 px-4 text-xs text-rose-950/60">
+        
+    </footer>
+
+    <!-- CUSTOMIZATION / EDIT MODAL -->
+    <div id="edit-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center p-4 bg-rose-950/45 backdrop-blur-sm transition-opacity">
+        <div class="bg-[#fffcf8] border border-rose-200 rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
+            
+            <!-- Modal Header -->
+            <div class="px-6 py-4 bg-rose-50/80 border-b border-rose-200/70 flex items-center justify-between">
+                <div>
+                    <h3 class="font-serif-letter text-2xl font-bold text-rose-950">Personalize Your Letter</h3>
+                    <p class="text-xs text-rose-800/75">Customize every detail, then seal or copy a shareable link.</p>
+                </div>
+                <button id="close-modal-btn" type="button" class="p-2 rounded-full hover:bg-rose-200/60 text-rose-900 transition" aria-label="Close editor">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Modal Form Body -->
+            <form id="letter-form" class="p-6 overflow-y-auto letter-scroll space-y-4 text-sm">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="input-recipient" class="block font-medium text-rose-950 mb-1">Recipient's Name</label>
+                        <input id="input-recipient" type="text" maxlength="50" required placeholder="e.g., Clara"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/40 focus:border-rose-500 text-rose-950">
+                    </div>
+                    <div>
+                        <label for="input-date" class="block font-medium text-rose-950 mb-1">Date</label>
+                        <input id="input-date" type="text" maxlength="45" placeholder="e.g., November 19, 2026"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/40 focus:border-rose-500 text-rose-950">
+                    </div>
+                </div>
+
+                <!-- Quick Romantic Prompts -->
+                <div>
+                    <span class="block text-xs font-medium text-rose-800/80 mb-1.5">Need inspiration? Fill with a preset:</span>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" data-preset="classic" class="preset-btn px-3 py-1 rounded-full text-xs bg-rose-100/80 hover:bg-rose-200 text-rose-900 transition">Classic Romance</button>
+                        <button type="button" data-preset="anniversary" class="preset-btn px-3 py-1 rounded-full text-xs bg-amber-100/80 hover:bg-amber-200 text-amber-950 transition">Anniversary</button>
+                        <button type="button" data-preset="missyou" class="preset-btn px-3 py-1 rounded-full text-xs bg-pink-100/80 hover:bg-pink-200 text-pink-950 transition">Thinking of You</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="input-message" class="block font-medium text-rose-950 mb-1">Love Letter Message</label>
+                    <textarea id="input-message" rows="6" maxlength="2500" required placeholder="Write from the heart..."
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/40 focus:border-rose-500 text-rose-950 font-serif-letter text-lg leading-relaxed"></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="input-closing" class="block font-medium text-rose-950 mb-1">Sign-off Phrase</label>
+                        <input id="input-closing" type="text" maxlength="60" placeholder="Forever and always yours,"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/40 focus:border-rose-500 text-rose-950">
+                    </div>
+                    <div>
+                        <label for="input-signature" class="block font-medium text-rose-950 mb-1">Your Signature</label>
+                        <input id="input-signature" type="text" maxlength="45" required placeholder="e.g., Julian"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/40 focus:border-rose-500 text-rose-950">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="input-ps" class="block font-medium text-rose-950 mb-1">Postscript / P.S. <span class="text-xs font-normal text-rose-700/70">(Optional)</span></label>
+                    <input id="input-ps" type="text" maxlength="180" placeholder="e.g., Meet me under the stars tonight at eight."
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/40 focus:border-rose-500 text-rose-950">
+                </div>
+
+                <!-- Modal Footer Actions -->
+                <div class="pt-4 border-t border-rose-200/70 flex flex-wrap items-center justify-between gap-3">
+                    <button id="reset-default-btn" type="button"
+                        class="px-3.5 py-2 rounded-xl text-xs font-medium text-rose-700 hover:bg-rose-100 transition">
+                        Reset to Default
+                    </button>
+
+                    <div class="flex items-center gap-2">
+                        <button id="save-and-seal-btn" type="button"
+                            class="px-4 py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs sm:text-sm font-medium shadow-sm transition active:scale-95">
+                            Save & Seal Envelope
+                        </button>
+                        <button type="submit"
+                            class="px-5 py-2.5 rounded-xl bg-rose-800 hover:bg-rose-900 text-white text-xs sm:text-sm font-medium shadow-sm transition active:scale-95">
+                            Save & Read
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Custom Non-blocking Toast Notification Box -->
+    <div id="toast-box" role="status" aria-live="polite"
+        class="no-print fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+        <div class="px-5 py-3 rounded-full bg-rose-950/95 text-rose-50 text-xs sm:text-sm font-medium shadow-xl border border-rose-700/40 flex items-center gap-2.5 backdrop-blur-md">
+            <svg class="w-4 h-4 text-rose-400 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+            </svg>
+            <span id="toast-message">Link copied to clipboard!</span>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+
+
+</body>
+</html>
